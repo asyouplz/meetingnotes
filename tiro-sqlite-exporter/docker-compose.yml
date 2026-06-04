@@ -1,0 +1,37 @@
+name: tiro-sqlite-exporter
+
+services:
+  exporter:
+    build: .
+    image: tiro-sqlite-exporter:local
+    container_name: tiro-sqlite-exporter
+    restart: unless-stopped
+    working_dir: /app
+    environment:
+      TZ: Asia/Seoul
+      TIRO_TOKEN: ${TIRO_TOKEN:-}
+      TIRO_HOSTNAME: ${TIRO_HOSTNAME:-https://api.tiro.ooo}
+      TIRO_DB_PATH: /state/tiro.sqlite3
+      MARKDOWN_DIR: /meetingnote
+      PUBLIC_DATA_SERVICE_KEY: ${PUBLIC_DATA_SERVICE_KEY:-}
+      KOREAN_HOLIDAY_ENDPOINT: ${KOREAN_HOLIDAY_ENDPOINT:-https://apis.data.go.kr/B090041/openapi/service/SpcdeInfoService}
+      KOREAN_HOLIDAY_OPERATION: ${KOREAN_HOLIDAY_OPERATION:-getRestDeInfo}
+      KOREAN_HOLIDAY_API_URL: ${KOREAN_HOLIDAY_API_URL:-}
+      KOREAN_HOLIDAY_CACHE_PATH: /state/korean-holidays.json
+      KOREAN_HOLIDAY_CACHE_TTL_HOURS: ${KOREAN_HOLIDAY_CACHE_TTL_HOURS:-168}
+      CALENDAR_OUTPUT_PATH: /calendar/index.html
+      BUSINESS_SINCE: ${BUSINESS_SINCE:-2h}
+      BUSINESS_LIMIT: ${BUSINESS_LIMIT:-100}
+      CLOSE_SINCE: ${CLOSE_SINCE:-24h}
+      CLOSE_LIMIT: ${CLOSE_LIMIT:-200}
+      DAWN_SINCE: ${DAWN_SINCE:-2d}
+      DAWN_LIMIT: ${DAWN_LIMIT:-200}
+      LOG_PATH: /logs/tiro-sqlite-export.log
+      LOCK_PATH: /state/tiro-sqlite-export.lock
+    volumes:
+      - ./scripts:/app/scripts:ro
+      - ./calendar:/calendar
+      - ./logs:/logs
+      - ./state:/state
+      - ${MEETINGNOTE_DIR:-/Users/tslee/Documents/personal/coupang/meetingnote}:/meetingnote
+    command: ["python3", "/app/scripts/scheduler.py"]
